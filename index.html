@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to Eat Today? – Food Roulette</title>
+<meta name="claude:search" content="A food roulette web app for choosing what to eat. You set a maximum price and a mood, then spin a slot-style reel up to three times to get a dish and a Google Maps link. Teal, white and dark green colorblind-friendly design with big buttons for phones. Also known as a what-to-eat randomizer or food spinner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f6f5; --card:#ffffff; --ink:#10201f; --muted:#506664; --accent:#0f766e; --accent-dark:#09504a; --on-accent:#ffffff;
+  --link:#0f766e; --tint:#d5f0ec; --line:#d3e1df; --shadow:0 8px 24px rgba(16,32,31,.08);
+  --w0:#0f766e; --w1:#10201f; --w2:#5eead4; --w3:#d8f5f1; --wline:#ffffff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);transition:background .2s;color:var(--ink);font-family:'Nunito',system-ui,sans-serif;min-height:100vh;padding:16px 14px 40px}
+.wrap{max-width:460px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{font-weight:800;font-size:28px;margin:6px 0 2px;line-height:1.1;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+.label{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.label b{color:var(--link);font-size:17px;letter-spacing:0;text-transform:none}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:8px 14px;font:700 14px 'Nunito',sans-serif;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed=true]::before{content:"\2713  "}
+.count{font-size:13px;color:var(--muted);text-align:center;margin:2px 0 10px}
+.btn{border:0;border-radius:14px;font:800 20px 'Nunito',sans-serif;letter-spacing:.04em;padding:16px 20px;cursor:pointer;color:var(--on-accent);background:var(--accent);width:100%;box-shadow:0 5px 0 var(--accent-dark);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accent-dark)}
+.btn[disabled]{background:#9a9486;box-shadow:0 5px 0 #6f6a5e;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none;font-size:16px;padding:12px;letter-spacing:0}
+.btn.ghost[disabled]{background:#f1ede4;color:var(--muted);border-color:var(--line)}
+.small{font-size:13px;color:var(--muted)}
+.small a{color:var(--link);font-weight:800;text-decoration:underline}
+.reel{border:2px solid var(--ink);border-radius:18px;background:#fff;overflow:hidden;margin:4px 0 16px}
+.reel .side{height:46px;display:flex;align-items:center;justify-content:center;padding:0 14px;font-weight:700;font-size:18px;color:var(--muted);opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel .side span{overflow:hidden;text-overflow:ellipsis}
+.reel .mid{min-height:112px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 16px;background:var(--tint);border-top:3px solid var(--accent);border-bottom:3px solid var(--accent);font-weight:800;font-size:clamp(26px,8vw,36px);line-height:1.1;color:var(--ink)}
+.result{text-align:center}
+.tagline{display:inline-block;background:var(--ink);color:#fff;font-weight:800;border-radius:999px;padding:4px 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.result h2{font-weight:800;font-size:34px;margin:4px 0 6px;line-height:1.1}
+.price{display:inline-block;background:var(--tint);color:var(--accent-dark);font-weight:800;border-radius:999px;padding:5px 14px;margin:4px 0 8px;font-size:16px}
+.fmeta{color:var(--muted);font-size:14px}
+.actions{display:grid;gap:10px;margin-top:16px}
+a.btn{display:block;text-align:center;text-decoration:none}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px;line-height:1.5}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .nm{flex:1;font-weight:700;font-size:15px}
+.item .nm small{display:block;color:var(--muted);font-weight:400}
+.item input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+.x{border:2px solid var(--ink);background:#fff;border-radius:10px;color:var(--ink);font:700 13px 'Nunito',sans-serif;padding:5px 10px;cursor:pointer}
+.form{display:grid;grid-template-columns:1fr 110px;gap:8px;margin-top:12px}
+.form input{border:2px solid var(--line);border-radius:12px;padding:10px;font:700 15px 'Nunito',sans-serif;min-width:0;width:100%}
+.form input:focus{outline:none;border-color:var(--accent)}
+.menu-scroll{max-height:320px;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 data-i="title"></h1>
+      <p class="sub" data-i="sub"></p>
+    </div>
+  </div>
+
+  
+
+  <div class="panel">
+    <div class="label"><span data-i="budget"></span><b id="priceLabel"></b></div>
+    <input id="price" type="range" min="10000" max="60000" step="5000" value="30000" data-aria="budget">
+    <div class="label" style="margin-top:12px"><span data-i="mood"></span></div>
+    <div class="chips" id="chips"></div>
+    <label class="small" style="display:block;margin-top:12px"><input type="checkbox" id="skipRecent" checked> <span data-i="skip"></span></label>
+  </div>
+
+  <div class="count" id="count"></div>
+
+  <div id="picker" class="panel">
+    <div class="reel" role="img" id="reel"><div class="side"><span id="rPrev"></span></div><div class="mid"><span id="rCur"></span></div><div class="side"><span id="rNext"></span></div></div>
+    <button class="btn" id="spin"></button>
+    <div class="small" id="spinInfo" style="text-align:center;margin-top:12px"></div>
+  </div>
+
+  <div id="resultPanel" class="panel result hidden">
+    <div class="tagline" id="rTag"></div>
+    <h2 id="rName"></h2>
+    <div class="price" id="rPrice"></div>
+    <div class="fmeta" id="rArea"></div>
+    <div class="actions">
+      <a class="btn" id="rMaps" href="#" target="_blank" rel="noopener" data-i="maps"></a>
+      <button class="btn ghost" id="rAte"></button>
+      <button class="btn ghost" id="rAgain" data-i="again"></button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <b data-i="menuTitle"></b>
+      <button class="chip" id="toggleMenu" data-i="editMenu"></button>
+    </div>
+    <div id="menuEditor" class="hidden">
+      <p class="small" data-i="menuHelp"></p>
+      <div class="menu-scroll" id="menuList"></div>
+      <div class="form">
+        <input id="nName" data-ph="foodName" data-aria="foodName">
+        <input id="nPrice" type="number" inputmode="numeric" data-ph="priceIdr" data-aria="priceIdr">
+      </div>
+      <button class="btn ghost" id="addItem" style="margin-top:8px" data-i="add"></button>
+    </div>
+  </div>
+
+  <footer><span data-i="foot1"></span><br><span data-i="foot2"></span></footer>
+</div>
+
+<script>
+const TXT = {
+  en:{
+    title:'What to eat today?', sub:'Set a budget, pick a mood, hit spin.',
+    budget:'Max budget', mood:'What are you in the mood for?', skip:"Don't repeat dishes from the last 2 days",
+    any:'Any budget (Rp 60,000+)', count:n=>`${n} dishes match`, none:'Nothing matches. Raise the budget or clear some moods.',
+    spin:'SPIN', spinAgain:'SPIN AGAIN', out:'NO SPINS LEFT',
+    intro:n=>`You get ${n} spins. The last spin is final.`,
+    got:(name,price,left)=>`Landed on <b>${name}</b> (${price}).<br>Want it? <a href="#" id="takeIt">Take it</a> or spin again (${left} left).`,
+    tagFinal:'Final decision', tagPick:'Your pick', maps:'Find it on Google Maps', ate:'OK, this is what I ate',
+    ateDone:'Saved. Enjoy your meal!', mapsHint:'Tap Maps to see places near you that sell it.', again:'Start over', menuTitle:'Menu list', editMenu:'Edit menu',
+    menuHelp:'Tick the dishes that can come up. Add your own favourites below.', add:'Add', del:'Delete',
+    foodName:'Dish name', priceIdr:'Price (Rp)', noWheel:'No dishes',
+    foot1:'Prices are rough estimates and vary by place.', foot2:'Your menu and history are saved on this device only.',
+    m:{berkuah:'Soupy',pedas:'Spicy',ringan:'Light',kenyang:'Filling',manis:'Sweet'}
+  }
+};
+const DISHES = [
+  {n:'Gudeg Komplit',p:22000,t:['manis','kenyang']},
+  {n:'Nasi Kucing Angkringan',p:12000,t:['ringan']},
+  {n:'Sate Klatak',p:40000,t:['kenyang']},
+  {n:'Bakmi Jawa',p:25000,t:['berkuah','kenyang']},
+  {n:'Soto Ayam',p:15000,t:['berkuah','ringan']},
+  {n:'Mie Ayam Bakso',p:15000,t:['berkuah','kenyang']},
+  {n:'Ayam Geprek',p:18000,t:['pedas','kenyang']},
+  {n:'Oseng Mercon',p:25000,t:['pedas','kenyang']},
+  {n:'Mangut Lele',p:25000,t:['pedas','berkuah']},
+  {n:'Nasi Goreng',p:18000,t:['kenyang','pedas']},
+  {n:'Pecel Lele',p:17000,t:['pedas','kenyang']},
+  {n:'Gado-gado',p:15000,t:['ringan']},
+  {n:'Bakso',p:15000,t:['berkuah','kenyang']},
+  {n:'Tengkleng',p:35000,t:['berkuah','kenyang']},
+  {n:'Nasi Padang',p:28000,t:['pedas','kenyang']},
+  {n:'Indomie Telur',p:10000,t:['berkuah','pedas']},
+  {n:'Bubur Ayam',p:14000,t:['ringan','berkuah']},
+  {n:'Ayam Goreng',p:32000,t:['kenyang']},
+  {n:'Bebek Goreng',p:38000,t:['kenyang','pedas']},
+  {n:'Sate Ayam',p:25000,t:['kenyang']},
+  {n:'Roti Bakar',p:15000,t:['manis','ringan']},
+  {n:'Martabak Manis',p:32000,t:['manis']},
+  {n:'Dimsum',p:30000,t:['ringan']},
+  {n:'Ramen',p:48000,t:['berkuah','kenyang']},
+  {n:'Steak',p:40000,t:['kenyang']},
+  {n:'Burger',p:35000,t:['kenyang']},
+  {n:'Pizza',p:60000,t:['kenyang']},
+  {n:'Chicken Katsu Rice',p:28000,t:['kenyang']},
+  {n:'Chicken Teriyaki Bowl',p:26000,t:['kenyang','manis']},
+  {n:'Rice Bowl Chicken Popcorn',p:22000,t:['kenyang','pedas']},
+  {n:'Fried Chicken & Fries',p:30000,t:['kenyang']},
+  {n:'Kebab',p:25000,t:['kenyang']},
+  {n:'Tteokbokki',p:30000,t:['pedas','kenyang']},
+  {n:'Korean Ramyeon',p:28000,t:['berkuah','pedas']},
+  {n:'Spaghetti Bolognese',p:35000,t:['kenyang']},
+  {n:'Sushi Roll',p:50000,t:['ringan']},
+  {n:'Salad Bowl',p:40000,t:['ringan']},
+  {n:'Seblak',p:18000,t:['pedas','berkuah']},
+  {n:'Batagor',p:15000,t:['ringan','pedas']},
+  {n:'Siomay',p:18000,t:['ringan']},
+  {n:'Kwetiau Goreng',p:22000,t:['kenyang']},
+  {n:'Croissant & Coffee',p:35000,t:['manis','ringan']},
+  {n:'Pancakes',p:32000,t:['manis']},
+  {n:'Chicken Wings',p:40000,t:['pedas','kenyang']},
+  {n:'Pisang Goreng',p:12000,t:['manis','ringan']},
+  {n:'Mie Goreng',p:17000,t:['kenyang','pedas']},
+  {n:'Nasi Uduk',p:18000,t:['kenyang']},
+  {n:'Thai Tom Yum',p:45000,t:['berkuah','pedas']}
+];
+const MOOD_KEYS = ['berkuah','pedas','ringan','kenyang','manis'];
+const MAX_SPINS = 3;
+
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+};
+let history = store.get('fp_history',[]);
+const lang = 'en';
+let custom = store.get('fp_custom',[]);
+let off = store.get('fp_off',[]);
+
+const S = { price:30000, moods:new Set(), skipRecent:true, pool:[], reel:null, spinning:false,
+  spinsLeft:MAX_SPINS, done:false, info:{type:'intro'}, resultTag:'tagFinal', ateDone:false };
+const $ = id => document.getElementById(id);
+const L = () => TXT[lang];
+const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+const all = () => DISHES.concat(custom);
+const todayStr = () => new Date().toISOString().slice(0,10);
+function recentNames(){
+  const cutoff = Date.now() - 3*86400000;
+  return history.filter(h => new Date(h.d).getTime() >= cutoff).map(h=>h.n);
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a }
+
+function computePool(){
+  const rec = S.skipRecent ? recentNames() : [];
+  let p = all().filter(d => !off.includes(d.n) && (S.price >= 60000 || d.p <= S.price) && !rec.includes(d.n));
+  if(S.moods.size) p = p.filter(d => (d.t||[]).some(t => S.moods.has(t)));
+  S.pool = p;
+}
+function resetRound(){
+  computePool();
+  S.spinsLeft = MAX_SPINS; S.done = false; S.reel = null; S.info = {type:'intro'};
+  $('resultPanel').classList.add('hidden');
+  $('picker').classList.remove('hidden');
+  renderTexts();
+}
+
+function renderReel(){
+  const r = S.reel;
+  $('rPrev').textContent = r ? r.prev : '';
+  $('rNext').textContent = r ? r.next : '';
+  $('rCur').textContent = r ? r.cur : (S.pool.length ? '?' : L().noWheel);
+}
+function pickOther(pool, not){
+  if(pool.length < 2) return pool[0];
+  let d; do { d = pool[Math.floor(Math.random()*pool.length)]; } while(d.n === not);
+  return d;
+}
+function spin(){
+  if(S.spinning || S.done || !S.pool.length || S.spinsLeft<=0) return;
+  S.spinning = true; S.spinsLeft--; S.info = {type:'spinning'}; renderTexts();
+  const pool = S.pool, win = pool[Math.floor(Math.random()*pool.length)];
+  const N = 26 + Math.floor(Math.random()*6), seq = [];
+  for(let i=0;i<N-1;i++) seq.push(pickOther(pool, i? seq[i-1].n : null));
+  if(seq[N-2] && seq[N-2].n === win.n && pool.length>1) seq[N-2] = pickOther(pool, win.n);
+  seq.push(win);
+  const after = pickOther(pool, win.n);
+  let i = 0;
+  (function tick(){
+    S.reel = { prev: i? seq[i-1].n : '', cur: seq[i].n, next: (seq[i+1]||after).n };
+    renderReel();
+    const delay = 60 + Math.pow(i/(N-1),3)*380;
+    try{ $('rCur').parentElement.animate([{transform:'translateY(-30%)',opacity:.3},{transform:'none',opacity:1}],{duration:Math.min(delay,170)}); }catch(e){}
+    if(i === N-1){ S.spinning = false; onResult(win); return; }
+    i++; setTimeout(tick, delay);
+  })();
+}
+function onResult(d){
+  if(S.spinsLeft<=0){ showResult(d,'tagFinal'); renderTexts(); return; }
+  S.info = {type:'got', d}; renderTexts();
+}
+
+let current = null;
+function showResult(d, tagKey){
+  S.done = true; current = d; S.resultTag = tagKey; S.ateDone = false;
+  $('picker').classList.add('hidden');
+  $('resultPanel').classList.remove('hidden');
+  renderTexts();
+  $('resultPanel').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* Renders every piece of text that depends on language or state. */
+function renderTexts(){
+  const T = L();
+  document.documentElement.lang = lang;
+  document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = T[el.dataset.i]);
+  document.querySelectorAll('[data-ph]').forEach(el => el.placeholder = T[el.dataset.ph]);
+  document.querySelectorAll('[data-aria]').forEach(el => el.setAttribute('aria-label', T[el.dataset.aria]));
+  $('reel').setAttribute('aria-label', T.title);
+  $('priceLabel').textContent = S.price>=60000 ? T.any : rp(S.price);
+  document.querySelectorAll('#chips .chip').forEach(b => b.textContent = T.m[b.dataset.k]);
+  $('count').textContent = S.pool.length ? T.count(S.pool.length) : T.none;
+
+  $('spin').disabled = S.spinning || S.done || !S.pool.length || S.spinsLeft<=0;
+  $('spin').textContent = S.spinsLeft===MAX_SPINS ? T.spin : (S.spinsLeft>0 ? T.spinAgain : T.out);
+  const info = $('spinInfo');
+  if(S.info.type==='got' && !S.spinning){
+    const d = S.info.d;
+    info.innerHTML = T.got('<span id="gotName"></span>', rp(d.p), S.spinsLeft);
+    $('gotName').textContent = d.n;
+    $('takeIt').onclick = e => { e.preventDefault(); showResult(d,'tagPick'); };
+  } else if(S.info.type==='intro'){ info.textContent = T.intro(MAX_SPINS); }
+  else { info.textContent = ''; }
+
+  if(current && S.done){
+    $('rTag').textContent = T[S.resultTag]; $('rName').textContent = current.n;
+    $('rPrice').textContent = '± ' + rp(current.p); $('rArea').textContent = T.mapsHint;
+    $('rMaps').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(current.n + ' Yogyakarta');
+    $('rAte').textContent = S.ateDone ? T.ateDone : T.ate; $('rAte').disabled = S.ateDone;
+  }
+  if(!$('menuEditor').classList.contains('hidden')) renderMenu();
+  if(!S.spinning) renderReel();
+}
+
+function buildChips(){
+  MOOD_KEYS.forEach(k=>{
+    const b = document.createElement('button'); b.className='chip'; b.dataset.k=k; b.setAttribute('aria-pressed','false');
+    b.onclick = ()=>{ S.moods.has(k)?S.moods.delete(k):S.moods.add(k); b.setAttribute('aria-pressed',S.moods.has(k)); resetRound(); };
+    $('chips').appendChild(b);
+  });
+}
+function renderMenu(){
+  const list = $('menuList'); list.innerHTML='';
+  all().forEach(d=>{
+    const row = document.createElement('div'); row.className='item';
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = !off.includes(d.n);
+    cb.setAttribute('aria-label', d.n);
+    cb.onchange = ()=>{ off = cb.checked ? off.filter(x=>x!==d.n) : off.concat(d.n); store.set('fp_off',off); resetRound(); };
+    const nm = document.createElement('div'); nm.className='nm'; nm.textContent = d.n;
+    const sm = document.createElement('small'); sm.textContent = rp(d.p); nm.appendChild(sm);
+    row.append(cb,nm);
+    if(d.custom){ const x = document.createElement('button'); x.className='x'; x.textContent=L().del;
+      x.onclick = ()=>{ custom = custom.filter(c=>c.n!==d.n); store.set('fp_custom',custom); resetRound(); }; row.appendChild(x); }
+    list.appendChild(row);
+  });
+}
+
+$('price').oninput = e => { S.price = +e.target.value; $('priceLabel').textContent = S.price>=60000 ? L().any : rp(S.price); };
+$('price').onchange = resetRound;
+$('skipRecent').onchange = e => { S.skipRecent = e.target.checked; resetRound(); };
+$('spin').onclick = spin;
+$('rAgain').onclick = resetRound;
+$('rAte').onclick = ()=>{
+  if(!current) return;
+  history = history.filter(h=>!(h.d===todayStr()&&h.n===current.n)).concat({n:current.n,d:todayStr()}).slice(-30);
+  store.set('fp_history',history); S.ateDone = true; renderTexts();
+};
+$('toggleMenu').onclick = ()=>{ const el=$('menuEditor'); el.classList.toggle('hidden'); if(!el.classList.contains('hidden')) renderMenu(); };
+$('addItem').onclick = ()=>{
+  const n = $('nName').value.trim(), p = parseInt($('nPrice').value,10);
+  if(!n || !p || p<=0 || all().some(d=>d.n.toLowerCase()===n.toLowerCase())) { $('nName').focus(); return; }
+  custom.push({n,p,t:[],custom:true}); store.set('fp_custom',custom);
+  $('nName').value=$('nPrice').value=''; resetRound();
+};
+
+buildChips(); resetRound();
+</script>
+</body>
+</html>
